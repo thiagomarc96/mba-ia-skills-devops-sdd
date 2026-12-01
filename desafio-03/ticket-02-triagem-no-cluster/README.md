@@ -13,6 +13,10 @@ python3 desafio-03/ticket-02-triagem-no-cluster/mcp/coletar.py
 
 O cliente inicializa JSON-RPC por stdio, descobre as ferramentas e chama `kubectl_get` para deployments, pods, services, EndpointSlices e eventos, no namespace relevante. Usa YAML porque o servidor resume listagens JSON e omite detalhes importantes de spec/status. Requests, respostas e duração de cada chamada estão em [evidencias/t02](../../evidencias/t02/).
 
+**O que o método fixa.** O sintoma define a entrada: indisponibilidade de pod/deployment começa por workload, pods e eventos; falha de tráfego começa por Service, EndpointSlices, seletores e prontidão. Antes de recorrer a logs, a triagem confere estado e eventos. Para concluir, cruza pelo menos duas fontes pertinentes e separa os recursos saudáveis dos afetados. Para quando a causa está sustentada; se faltar evidência, registra o que falta em vez de concluir. A saída contém sintoma, evidências, causa ou hipótese, confiança e próxima ação sugerida. A triagem é sempre somente leitura: nenhuma correção é aplicada.
+
+**O que fica a critério do agente.** Dentro desse roteiro, o agente escolhe quais objetos e leituras complementares são pertinentes, quais hipóteses vale testar e, se precisar de logs, qual pod/container e janela consultar. Também escolhe a próxima ação a sugerir com base na evidência. Essa liberdade não permite reduzir o mínimo de fontes, ampliar o acesso ou executar a correção.
+
 | Chamado | Diagnóstico sustentado nas leituras |
 |---|---|
 | nyx-prod | Nova revisão com limite 24Mi termina OOMKilled/137 e entra em CrashLoopBackOff. Dois pods antigos de 256Mi e PostgreSQL continuam prontos. |

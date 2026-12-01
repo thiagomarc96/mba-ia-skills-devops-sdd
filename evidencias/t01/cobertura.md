@@ -31,3 +31,20 @@ KSV-0125 também reprovou o registry interno do manifesto barrado; sua lista gen
 Na escrita, o primeiro Trivy encontrou 50 ocorrências (GID, seccomp e registry). Depois de definir runAsGroup=10001 e RuntimeDefault, ficaram 5 ocorrências KSV-0125 de registry público. O script encontra 16 ocorrências: 15 imagens externas (incluem initContainers) e 1 PostgreSQL de laboratório com réplica única em namespace prod. As exceções são explícitas e exclusivas do laboratório; não são aprovação Metacortex. A probe TCP de fake-shop não satisfaz endpoint funcional distinto de liveness; propor alteração da aplicação para /health e /ready ou exceção formal antes de produção.
 
 Saídas ruins preservadas: `trivy-antes.txt`, `trivy-escrita-primeira.json`, `shop-primeira-saida-ruim.txt` e `skill-conferencia-inicial.json`. A falha de migração motivou initContainer aguardando PostgreSQL. Como o banco usa emptyDir, sua substituição no hardening exigiu reiniciar os apps para reaplicar schema; ver `reinicio-app-pos-banco.txt`. É dado efêmero de estudo, sem durabilidade/HA. Sizing tem amostra real instantânea em `consumo-instantaneo.json`, insuficiente para proporção sob carga/pico. Sem aprovação de sizing de produção.
+
+## O que ficou fora do pacote
+
+- **Anexo integral e glossário de onboarding:** o pacote mantém apenas os critérios operacionais em `skill/references/criterios.md`. O glossário serve para ambientação e não muda a geração nem a conferência de manifests.
+- **Binário e regras do Trivy, código dos workloads e artefatos do laboratório:** o Trivy roda como ferramenta externa, sem duplicar seu catálogo no `conferir.py`. Os repositórios dos workloads são consultados na revisão analisada, sem cópias no pacote. Geradores, manifests de exemplo e evidências ficam no ticket, fora da skill: demonstram a execução, mas não são necessários para usar o padrão em outro projeto.
+- **Aplicação no cluster e provisionamento:** ficam fora porque o escopo termina no YAML gerado ou no relatório de revisão. O preparo do laboratório foi uma etapa separada.
+
+## Permissões solicitadas
+
+| Acesso | Para quê |
+|---|---|
+| Leitura local dos manifests e dos arquivos da skill | Ler os critérios e os YAMLs a conferir. |
+| Execução local de `python3 skill/scripts/conferir.py ARQUIVO.yaml` e `trivy config DIRETORIO` | Rodar separadamente o verificador da Metacortex e o scanner do Trivy sobre os manifests. |
+| Leitura dos repositórios públicos [kube-news](https://github.com/KubeDev/kube-news) e [fake-shop](https://github.com/KubeDev/fake-shop) | Conferir portas, endpoints e variáveis no código; no fake-shop, também a migração no start e a falta de endpoint de saúde. O acesso ao GitHub é só de leitura, por rede se não houver checkout disponível. |
+| Escrita local, só no modo escrita e no destino solicitado | Criar os manifests. Na conferência, o arquivo de entrada não é alterado. |
+
+A skill não pede acesso ao cluster, kubeconfig, Secrets ou credenciais, nem permissão para aplicar recursos ou escrever nos repositórios consultados.
